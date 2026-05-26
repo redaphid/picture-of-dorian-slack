@@ -20,6 +20,32 @@ Message-pulling and mood distillation are **Claude-driven** (Henchman is an MCP,
 not callable from Node). `generate.ts` is the deterministic image executor. The
 orchestration lives in `.claude/skills/slack-expression/SKILL.md`.
 
+## Drift is the point (intentional)
+
+The avatar should visibly *drift* over time — fun to watch evolve — but **only a
+little per step**. Each new picture is a child of the last.
+
+**Mechanism — img2img, not txt2img.** The drift step seeds the KSampler with the
+*previous frame* as the init latent (VAEEncode → KSampler) and runs at **low
+denoise**. `denoise` is the drift-amount dial:
+
+- `~0.3` — barely a nudge (slow drift)
+- `~0.4–0.5` — a gentle wander
+- `denoise 1.0` + empty latent (txt2img) — only for the *first* image from a seed
+
+Per drift step:
+- **init latent = previous frame**, low denoise → the small step + continuity
+- **anchor image as IP-Adapter**, low weight (~0.3) → gravity toward canonical
+  "you" so small per-step biases don't accumulate into a muddy blob over weeks
+- **mood prompt** → the day's gentle steer
+
+**Anti-collapse.** Low-denoise feedback is the classic death spiral
+(oversaturation → mud). Counter it with: the anchor (above), a **levels/color
+normalize each step** to kill saturation/brightness creep, and keeping every frame
+so you can re-anchor/revert. Keep the gallery → assemble a timelapse GIF (the
+payoff). `workflows/ipadapter-sdxl.json` is the txt2img seed workflow; the drift
+step needs a separate img2img workflow (VAEEncode of the previous frame).
+
 ## ComfyUI (the `soul` box)
 
 Reachable at `http://127.0.0.1:8188` — the `ssh soul` config already forwards the
