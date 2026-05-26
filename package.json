@@ -1,0 +1,12 @@
+{
+  "name": "slack-expressions",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@10.17.0",
+  "scripts": {
+    "preinstall": "npx only-allow pnpm"
+  },
+  "dependencies": {
+    "zod": "^3.24.1"
+  }
+}

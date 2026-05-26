@@ -1,0 +1,63 @@
+{
+  "3": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": __SEED__,
+      "steps": 30,
+      "cfg": __CFG__,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1.0,
+      "model": ["21", 0],
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "latent_image": ["5", 0]
+    }
+  },
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": { "ckpt_name": "__CKPT__" }
+  },
+  "5": {
+    "class_type": "EmptyLatentImage",
+    "inputs": { "width": 1024, "height": 1024, "batch_size": 1 }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": { "text": "__PROMPT__", "clip": ["4", 1] }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": { "text": "__NEG__", "clip": ["4", 1] }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "inputs": { "samples": ["3", 0], "vae": ["4", 2] }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "inputs": { "filename_prefix": "slack-expr", "images": ["8", 0] }
+  },
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": { "image": "__REF_IMAGE__" }
+  },
+  "20": {
+    "class_type": "IPAdapterUnifiedLoader",
+    "inputs": { "model": ["4", 0], "preset": "__PRESET__" }
+  },
+  "21": {
+    "class_type": "IPAdapterAdvanced",
+    "inputs": {
+      "model": ["20", 0],
+      "ipadapter": ["20", 1],
+      "image": ["10", 0],
+      "weight": __WEIGHT__,
+      "weight_type": "__WEIGHT_TYPE__",
+      "combine_embeds": "concat",
+      "start_at": 0.0,
+      "end_at": __END_AT__,
+      "embeds_scaling": "__EMBEDS__"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+output/*
+!output/.gitkeep
+input/*
+!input/.gitkeep
+.DS_Store
+.env
+.dev.vars
+*.log
