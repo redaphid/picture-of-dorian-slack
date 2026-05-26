@@ -70,8 +70,8 @@ const retry = async <T>(label: string, fn: () => Promise<T>, tries = 6): Promise
 }
 
 const waitForImages = async (promptId: string) => {
-  for (let i = 0; i < 200; i++) {
-    await sleep(1500)
+  for (let i = 0; i < 600; i++) {
+    await sleep(2000)
     const entry = await fetch(`${base}/history/${promptId}`)
       .then((res) => res.json())
       .then((json) => history.parse(json)[promptId])
